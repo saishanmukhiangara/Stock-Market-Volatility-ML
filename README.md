@@ -1,99 +1,104 @@
+
 # Stock Market Volatility Prediction Using Machine Learning
 
 ## About the Project
 
-Stock market volatility refers to how much stock prices change over a period of time. It is an important aspect of understanding market behaviour, especially during uncertain economic conditions.
+Stock market prices keep changing, and the amount of variation is not the same every month. Some periods are relatively stable, while others experience large price movements.
 
-In this project, we try to identify periods of high and low stock market volatility using machine learning. We use historical NIFTY 50 data along with different economic and geopolitical indicators such as the CPU Index, GPR Index, Gold Price, Oil Price and India VIX.
+In this project, I explored whether machine learning models can be used to identify periods of high and low volatility in the NIFTY 50 index. I used historical market returns along with economic and geopolitical indicators to build and compare different classification models.
 
-We first explore the dataset and study the patterns in stock market returns and the selected indicators. After that, we train three machine learning models and compare their performance.
-
-This project was done as part of the **Foundations of Machine Learning (FOML)** course.
-
-## Objectives
-
-The main objectives of this project are:
-
-- To study historical NIFTY 50 returns and volatility.
-- To explore the relationship between economic indicators and stock market behaviour.
-- To apply machine learning models to classify high- and low-volatility periods.
-- To compare the performance of different classification algorithms.
-- To understand which input features are considered important by the models.
+This project was completed as part of the **Foundations of Machine Learning (FOML)** course.
 
 ## Dataset
 
-The dataset used in this project was obtained from Mendeley Data:
+The dataset was obtained from Mendeley Data:
 
 [Climate Policy Uncertainty and Indian Sectoral Indices](https://data.mendeley.com/datasets/fm3jtpss4d/1)
 
-The downloaded Excel file contains two sheets:
+The Excel file contains two sheets:
 
-**1. Dependent Variables**
+- **Dependent:** Daily stock market sector index values.
+- **Independent:** Monthly economic indicators and NIFTY 50 values.
 
-Contains daily values of different NIFTY sectoral indices.
+For this project, the machine learning analysis uses the monthly observations from the Independent sheet.
 
-**2. Independent Variables**
-
-Contains monthly data for the following variables:
+The variables used include:
 
 - CPU Index
 - MCCC Index
-- NIFTY 50
 - GPR Index
 - Oil Price
 - Gold Price
 - India VIX
-
-For our machine learning analysis, we use the monthly NIFTY 50 values and the corresponding economic and geopolitical indicators from the Independent sheet.
+- NIFTY 50 returns
 
 The dataset covers December 2006 to June 2024.
 
-## Methodology
+## Objectives
 
-The project was completed in the following stages.
+- Study the behaviour of NIFTY 50 returns over time.
+- Calculate historical and future volatility.
+- Explore the relationship between market volatility and economic indicators.
+- Build classification models to identify high- and low-volatility periods.
+- Compare the performance of different machine learning models.
+
+## Methodology
 
 ### 1. Data Understanding and Preprocessing
 
-- Loaded the Excel dataset and inspected its sheets and columns.
-- Checked for missing values and duplicate dates.
-- Converted date and numerical columns into appropriate formats.
-- Calculated monthly NIFTY 50 log returns.
+The Excel dataset was loaded using Pandas. The relevant columns were checked, dates were converted into datetime format, and numerical values were prepared for analysis.
+
+Monthly NIFTY 50 log returns were calculated using:
+
+\[
+R_t = \ln\left(\frac{P_t}{P_{t-1}}\right)\times 100
+\]
+
+where \(P_t\) represents the NIFTY 50 value for the current month.
 
 ### 2. Exploratory Data Analysis
 
-We explored the data using different plots to understand the movement of NIFTY 50 returns and the selected indicators.
-
-The analysis includes:
+The following visualisations were created:
 
 - Monthly NIFTY 50 returns.
 - Rolling three-month volatility.
 - Trends in economic and geopolitical indicators.
-- Correlation between the different variables.
+- Correlation heatmap.
 
-### 3. Feature Preparation
+These plots helped in understanding the behaviour of the data before applying machine learning models.
 
-To predict future volatility, we calculated the standard deviation of NIFTY 50 returns over the next three months.
+### 3. Feature Preparation and Target Creation
 
-The target variable was divided into two categories using the median future volatility calculated from the training data:
+The standard deviation of NIFTY 50 returns over the next three months was used to represent future volatility.
 
-- **High Volatility:** Future volatility is above the median threshold.
-- **Low Volatility:** Future volatility is at or below the median threshold.
+The input features were shifted by one month so that previous-month information was used for prediction.
 
-We used the previous month's values of the selected indicators and NIFTY 50 returns as input features.
+Future volatility was divided into two classes using the median volatility of the training data:
 
-### 4. Machine Learning Models
+- **0 – Low Volatility:** Volatility at or below the training median.
+- **1 – High Volatility:** Volatility above the training median.
 
-We implemented and compared the following three classification algorithms:
+### 4. Training and Testing
+
+The data was divided chronologically, with approximately 80% used for training and the remaining observations used for testing.
+
+A three-observation gap was maintained between the training and testing sets to reduce overlap between the future-volatility target windows.
+
+The median threshold was calculated using only the training data.
+
+### 5. Machine Learning Models
+
+Three classification algorithms were implemented:
 
 - Logistic Regression
-- Decision Tree Classifier
-- Random Forest Classifier
+- Decision Tree
+- Random Forest
 
-The dataset was divided chronologically into training and testing sets, maintaining the original order of observations. A gap of three observations was kept between the training and testing sets to reduce overlap between future-volatility target windows.
+StandardScaler was used with Logistic Regression. The tree-based models were trained using the prepared features directly.
 
-### 5. Model Evaluation
+### 6. Model Evaluation
 
-The models were evaluated using the following metrics:
+The models were evaluated using:
 
 - Accuracy
 - Balanced Accuracy
@@ -102,75 +107,84 @@ The models were evaluated using the following metrics:
 - F1 Score
 - Confusion Matrix
 
-These metrics helped us compare the models and understand how well they identified high- and low-volatility periods.
+## Results
 
-## Results and Discussion
-
-The performance of the three models on the test dataset is shown below.
+The model comparison produced the following results:
 
 | Model | Accuracy | Balanced Accuracy | Precision | Recall | F1 Score |
 |---|---:|---:|---:|---:|---:|
-| Logistic Regression | 71.43% | 48.39% | 0% | 0% | 0% |
-| Decision Tree | 71.43% | 60.12% | 44.44% | 36.36% | 40% |
-| Random Forest | 64.29% | 46.48% | 16.67% | 9.09% | 11.76% |
+| Logistic Regression | 71.43% | 48.39% | 0.00 | 0.00 | 0.00 |
+| Decision Tree | 71.43% | 60.12% | 0.44 | 0.36 | 0.40 |
+| Random Forest | 64.29% | 46.48% | 0.17 | 0.09 | 0.12 |
 
-Among the three models, Decision Tree gave the best overall results based on balanced accuracy, precision, recall and F1 score.
+The Decision Tree performed relatively better than the other models in terms of balanced accuracy and F1 score.
 
-Logistic Regression achieved 71.43% accuracy but did not identify any high-volatility cases in the test data. Random Forest also had difficulty identifying high-volatility periods.
+Although Logistic Regression achieved 71.43% accuracy, it failed to identify high-volatility observations correctly. This shows why accuracy alone may not be sufficient for evaluating a classification model.
 
-This shows that predicting stock market volatility using the selected indicators is not straightforward.
+The results also indicate that identifying high-volatility periods is challenging with the selected features and available data.
 
-### Feature Importance
+## Feature Importance
 
-We also examined the feature importance values obtained from the Random Forest model.
+The Random Forest model was used to examine the relative importance of the input features.
 
-Gold Price and India VIX had the highest importance scores, followed by Oil Price, MCCC Index and GPR Index.
+Gold Price had the highest feature importance, followed by India VIX and Oil Price.
 
-These values show how much the Random Forest model relied on each feature while making predictions. They do not necessarily indicate a causal relationship with stock market volatility.
-
-### Visualisations
-
-The following plots were generated during the exploratory analysis and model evaluation.
-
-**1. Monthly NIFTY 50 Returns**
-
-![NIFTY 50 Returns](results/nifty_returns.png)
-
-**2. Rolling Three-Month Volatility**
-
-![NIFTY Volatility](results/nifty_volatility.png)
-
-**3. Correlation Heatmap**
-
-![Correlation Heatmap](results/correlation_heatmap.png)
-
-**4. Model Performance Comparison**
-
-![Model Comparison](results/model_comparison.png)
-
-**5. Random Forest Feature Importance**
+These values show how the Random Forest used the features during prediction. They do not establish a causal relationship with stock market volatility.
 
 ![Feature Importance](results/feature_importance.png)
 
-### Confusion Matrices
+## Visualisations
 
-The confusion matrices show the predictions made by each model on the test dataset.
+### NIFTY 50 Returns
+
+![NIFTY Returns](results/nifty_returns.png)
+
+### Rolling Volatility
+
+![NIFTY Volatility](results/nifty_volatility.png)
+
+### Correlation Heatmap
+
+![Correlation Heatmap](results/correlation_heatmap.png)
+
+### Model Comparison
+
+![Model Comparison](results/model_comparison.png)
+
+### Confusion Matrices
 
 **Logistic Regression**
 
-![Logistic Regression Confusion Matrix](results/confusion_matrix_Logistic_Regression.png)
+![Logistic Regression](results/confusion_matrix_Logistic_Regression.png)
 
 **Decision Tree**
 
-![Decision Tree Confusion Matrix](results/confusion_matrix_Decision_Tree.png)
+![Decision Tree](results/confusion_matrix_Decision_Tree.png)
 
 **Random Forest**
 
-![Random Forest Confusion Matrix](results/confusion_matrix_Random_Forest.png)
+![Random Forest](results/confusion_matrix_Random_Forest.png)
+
+## What I Learned
+
+Working on this project helped me understand how machine learning can be applied to a financial time-series problem.
+
+I learned how to prepare historical data, calculate returns and volatility, and align input features with a future prediction target.
+
+One thing I noticed while comparing the models was that a higher accuracy score does not always mean that a model is better at identifying the class we are interested in.
+
+The project also gave me practical experience with data visualisation, model evaluation and working with Scikit-learn.
+
+## Limitations and Future Scope
+
+- The dataset contains a limited number of monthly observations.
+- The models did not identify high-volatility periods consistently.
+- The results depend on the selected indicators and prediction window.
+- The models were evaluated using one chronological train-test split.
+
+In the future, the analysis could be extended by considering additional features, testing different prediction windows and evaluating the models over multiple time periods.
 
 ## Technologies Used
-
-The following tools and libraries were used:
 
 - Python
 - Pandas
@@ -184,73 +198,34 @@ The following tools and libraries were used:
 
 ```text
 Stock-Market-Volatility-ML/
-│
 ├── data/
 │   └── 2. Data File.xlsx
-│
 ├── notebooks/
 │   ├── 01_data_understanding.py
 │   ├── 02_exploratory_analysis.py
 │   └── 03_machine_learning.py
-│
 ├── results/
-│   ├── confusion_matrix_Decision_Tree.png
-│   ├── confusion_matrix_Logistic_Regression.png
-│   ├── confusion_matrix_Random_Forest.png
-│   ├── correlation_heatmap.png
-│   ├── cpu_index.png
-│   ├── feature_importance.csv
-│   ├── feature_importance.png
-│   ├── gold_price.png
-│   ├── gpr_index.png
-│   ├── india_vix.png
-│   ├── mccc_index.png
-│   ├── model_comparison.csv
-│   ├── model_comparison.png
-│   ├── nifty_returns.png
-│   ├── nifty_volatility.png
-│   ├── oil_price.png
-│   ├── stock_returns.csv
-│   ├── stock_returns_with_volatility.csv
-│   └── test_predictions.csv
-│
+├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-## How to Run the Project
+## How to Run
 
-### 1. Clone the repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/saishanmukhiangara/Stock-Market-Volatility-ML.git
-```
-
-### 2. Navigate to the project folder
-
-```bash
 cd Stock-Market-Volatility-ML
 ```
 
-### 3. Create a virtual environment
-
-```bash
-python -m venv .venv
-```
-
-For Windows PowerShell, activate it using:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-### 4. Install the required libraries
+Install the required packages:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Run the Python scripts in order
+Run the Python scripts in the following order:
 
 ```bash
 python notebooks/01_data_understanding.py
@@ -258,32 +233,16 @@ python notebooks/02_exploratory_analysis.py
 python notebooks/03_machine_learning.py
 ```
 
-The generated graphs, model evaluation results and prediction files will be saved in the `results` folder.
-
-## Limitations and Future Scope
-
-There are a few limitations in this project:
-
-- The dataset contains a limited number of monthly observations.
-- The models had difficulty identifying high-volatility periods.
-- The analysis is based on historical data, and stock market behaviour may change over time.
-- The model performance could be explored further using additional features and different prediction periods.
-
-In the future, we could experiment with other machine learning algorithms and additional economic indicators to see whether the prediction results can be improved.
+The generated plots and result files are saved in the results folder.
 
 ## Conclusion
 
-Through this project, we explored how machine learning can be applied to stock market volatility prediction.
+This project explored the use of machine learning for classifying NIFTY 50 market volatility. Among the three models tested, the Decision Tree gave relatively better results based on balanced accuracy and F1 score.
 
-We started by analysing NIFTY 50 returns and different economic indicators, followed by training and comparing three classification models.
+However, the models still had difficulty identifying high-volatility periods. The project helped demonstrate the importance of proper data preparation, time-based splitting and selecting suitable evaluation metrics when working with financial data.
 
-Among the models tested, Decision Tree performed relatively better. However, all three models had limitations in identifying high-volatility periods.
+**Course:** Foundations of Machine Learning (FOML)
 
-This project helped us understand the process of applying machine learning to real-world financial data, along with some of the challenges involved in making predictions using historical market information.
-
----
-
-**Course:** Foundations of Machine Learning (FOML)  
 **Project:** Stock Market Volatility Prediction Using Machine Learning
 
-**GitHub Repository:** [Stock-Market-Volatility-ML](https://github.com/saishanmukhiangara/Stock-Market-Volatility-ML)
+**GitHub Repository:** https://github.com/saishanmukhiangara/Stock-Market-Volatility-ML

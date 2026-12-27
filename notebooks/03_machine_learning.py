@@ -1,9 +1,10 @@
 
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
 import os
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
 
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -21,39 +22,30 @@ from sklearn.metrics import (
     classification_report
 )
 
-# ==========================================
-# 1. LOAD DATA
-# ==========================================
 
+# Create a folder for saving the output files.
 os.makedirs("results", exist_ok=True)
 
+# Load the prepared monthly data.
 df = pd.read_csv("results/stock_returns.csv")
 
 df.columns = df.columns.str.strip()
 df["Date"] = pd.to_datetime(df["Date"])
-
 df = df.sort_values("Date").reset_index(drop=True)
 
-print("DATASET LOADED")
+print("Dataset loaded successfully")
 print("Dataset shape:", df.shape)
 
 
-# ==========================================
-# 2. CREATE FUTURE VOLATILITY
-# ==========================================
-
+# Calculate volatility for the next three months.
 return_col = "NIFTY_Return"
 
-# Calculate volatility over the next three months
 df["Future_Volatility"] = (
     df[return_col].rolling(3).std().shift(-3)
 )
 
 
-# ==========================================
-# 3. PREPARE INPUT FEATURES
-# ==========================================
-
+# Use the previous month's values as input features.
 feature_columns = [
     "CPU Index",
     "MCCC Index",
@@ -64,29 +56,21 @@ feature_columns = [
     "NIFTY_Return"
 ]
 
-# Use previous month's information
 for col in feature_columns:
     df[col] = df[col].shift(1)
 
-# Remove missing values
+# Remove rows containing missing values after shifting.
 df = df.dropna().reset_index(drop=True)
 
 X = df[feature_columns]
 future_volatility = df["Future_Volatility"]
 
 
-# ==========================================
-# 4. CHRONOLOGICAL TRAIN-TEST SPLIT
-# ==========================================
-
+# Split the data while maintaining its chronological order.
 split = int(len(df) * 0.8)
 
-# Remove the last three training samples.
-# Their future volatility windows could overlap
-# with the testing period.
-
+# Leave three observations between training and testing.
 purge_gap = 3
-
 train_end = split - purge_gap
 
 X_train = X.iloc[:train_end]
@@ -95,14 +79,14 @@ X_test = X.iloc[split:]
 vol_train = future_volatility.iloc[:train_end]
 vol_test = future_volatility.iloc[split:]
 
-# Calculate threshold using training data only
+
+# Use the training median to define high and low volatility.
 threshold = vol_train.median()
 
-# Convert into high and low volatility classes
 y_train = (vol_train > threshold).astype(int)
 y_test = (vol_test > threshold).astype(int)
 
-print("\nDATA SPLIT")
+print("\nData split")
 print("Training samples:", len(X_train))
 print("Purged samples:", purge_gap)
 print("Testing samples:", len(X_test))
@@ -115,12 +99,8 @@ print("\nTesting class distribution:")
 print(y_test.value_counts())
 
 
-# ==========================================
-# 5. DEFINE MACHINE LEARNING MODELS
-# ==========================================
-
+# Define the classification models.
 models = {
-
     "Logistic Regression": make_pipeline(
         StandardScaler(),
         LogisticRegression(
@@ -145,23 +125,19 @@ models = {
 }
 
 
-# ==========================================
-# 6. TRAIN AND EVALUATE MODELS
-# ==========================================
-
-results = []
+# Train and evaluate each model.
+model_results = []
 trained_models = {}
 
 for name, model in models.items():
 
-    print("\n" + "=" * 50)
-    print("MODEL:", name)
-    print("=" * 50)
+    print("\n" + "=" * 45)
+    print("Model:", name)
+    print("=" * 45)
 
     model.fit(X_train, y_train)
 
     predictions = model.predict(X_test)
-
     trained_models[name] = model
 
     accuracy = accuracy_score(y_test, predictions)
@@ -182,7 +158,7 @@ for name, model in models.items():
         y_test, predictions, zero_division=0
     )
 
-    results.append({
+    model_results.append({
         "Model": name,
         "Accuracy": accuracy,
         "Balanced Accuracy": balanced_accuracy,
@@ -202,7 +178,7 @@ for name, model in models.items():
         )
     )
 
-    # Confusion matrix
+    # Plot the confusion matrix.
     cm = confusion_matrix(
         y_test,
         predictions,
@@ -234,16 +210,10 @@ for name, model in models.items():
     plt.close()
 
 
-# ==========================================
-# 7. COMPARE MODEL PERFORMANCE
-# ==========================================
+# Compare the performance of all three models.
+comparison = pd.DataFrame(model_results)
 
-comparison = pd.DataFrame(results)
-
-print("\n" + "=" * 50)
-print("FINAL MODEL COMPARISON")
-print("=" * 50)
-
+print("\nFinal Model Comparison")
 print(comparison.to_string(index=False))
 
 comparison.to_csv(
@@ -252,10 +222,7 @@ comparison.to_csv(
 )
 
 
-# ==========================================
-# 8. VISUALIZE MODEL COMPARISON
-# ==========================================
-
+# Plot the model comparison.
 comparison.set_index("Model")[
     [
         "Accuracy",
@@ -280,10 +247,7 @@ plt.savefig("results/model_comparison.png")
 plt.close()
 
 
-# ==========================================
-# 9. RANDOM FOREST FEATURE IMPORTANCE
-# ==========================================
-
+# Check which features were important to the Random Forest.
 rf_model = trained_models["Random Forest"]
 
 importance = pd.DataFrame({
@@ -296,7 +260,7 @@ importance = importance.sort_values(
     ascending=False
 )
 
-print("\nFEATURE IMPORTANCE")
+print("\nRandom Forest Feature Importance")
 print(importance.to_string(index=False))
 
 importance.to_csv(
@@ -319,17 +283,14 @@ plt.savefig("results/feature_importance.png")
 plt.close()
 
 
-# ==========================================
-# 10. SAVE TEST PREDICTIONS
-# ==========================================
-
+# Save the actual and predicted volatility classes.
+# Date represents the row's forecast-origin month.
 predictions_df = pd.DataFrame({
     "Date": df["Date"].iloc[split:].values,
     "Actual_Volatility": y_test.values
 })
 
 for name, model in trained_models.items():
-
     predictions_df[name] = model.predict(X_test)
 
 predictions_df.to_csv(
@@ -338,11 +299,5 @@ predictions_df.to_csv(
 )
 
 
-# ==========================================
-# 11. FINAL MESSAGE
-# ==========================================
-
-print("\n" + "=" * 50)
-print("MACHINE LEARNING ANALYSIS COMPLETED!")
-print("All results saved in the results folder.")
-print("=" * 50)
+print("\nMachine Learning Analysis Completed")
+print("All plots and result files have been saved.")
