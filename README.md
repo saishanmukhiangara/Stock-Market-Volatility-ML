@@ -6,7 +6,7 @@ Stock market volatility refers to the degree of variation in stock prices over a
 
 This project explores the use of machine learning techniques to identify periods of relatively high stock market volatility using historical NIFTY 50 data and economic and geopolitical indicators.
 
-This project was developed as part of the **Foundations of Machine Learning (FML)** course.
+The project was developed as part of the **Foundations of Machine Learning (FML)** course.
 
 ## Objectives
 
@@ -54,6 +54,7 @@ The dataset covers December 2006 to June 2024.
 Exploratory analysis was performed to understand the behaviour of stock market returns and economic indicators.
 
 The analysis includes:
+
 - Monthly NIFTY 50 returns.
 - Rolling three-month volatility.
 - Trends in economic and geopolitical indicators.
@@ -91,7 +92,7 @@ The models were evaluated using:
 - F1 Score
 - Confusion Matrix
 
-## Results
+## Results and Discussion
 
 The performance of the three models is summarised below:
 
@@ -103,9 +104,49 @@ The performance of the three models is summarised below:
 
 Among the three models, the Decision Tree performed relatively better, achieving the highest balanced accuracy, precision, recall and F1 score.
 
+Logistic Regression achieved 71.43% accuracy but failed to identify high-volatility observations in the test set. Random Forest also showed limited performance in identifying high-volatility periods.
+
 The Random Forest feature importance analysis showed that Gold Price and India VIX were among the most important features used by the model.
 
 These results suggest that the selected indicators may contain useful information for identifying volatility patterns. However, the overall predictive performance, especially in identifying high-volatility periods, remains limited.
+
+### Visualisations
+
+**1. Monthly NIFTY 50 Returns**
+
+![NIFTY 50 Returns](results/nifty_returns.png)
+
+**2. Rolling Three-Month Volatility**
+
+![NIFTY Volatility](results/nifty_volatility.png)
+
+**3. Correlation Heatmap**
+
+![Correlation Heatmap](results/correlation_heatmap.png)
+
+**4. Model Performance Comparison**
+
+![Model Comparison](results/model_comparison.png)
+
+**5. Random Forest Feature Importance**
+
+![Feature Importance](results/feature_importance.png)
+
+### Confusion Matrices
+
+The confusion matrices show the classification performance of each model on the test dataset.
+
+**Logistic Regression**
+
+![Logistic Regression Confusion Matrix](results/confusion_matrix_Logistic_Regression.png)
+
+**Decision Tree**
+
+![Decision Tree Confusion Matrix](results/confusion_matrix_Decision_Tree.png)
+
+**Random Forest**
+
+![Random Forest Confusion Matrix](results/confusion_matrix_Random_Forest.png)
 
 ## Technologies Used
 
@@ -160,7 +201,7 @@ Stock-Market-Volatility-ML/
 ### 1. Clone the repository
 
 ```bash
-git clone <your-repository-link>
+git clone https://github.com/saishanmukhiangara/Stock-Market-Volatility-ML.git
 ```
 
 ### 2. Navigate to the project folder
@@ -214,3 +255,5 @@ Although the models showed limited predictive performance, the comparison helped
 
 **Course:** Foundations of Machine Learning (FML)  
 **Project:** Stock Market Volatility Prediction Using Machine Learning
+
+**GitHub Repository:** [Stock-Market-Volatility-ML](https://github.com/saishanmukhiangara/Stock-Market-Volatility-ML)
