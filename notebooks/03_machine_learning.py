@@ -2,7 +2,6 @@
 import os
 
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 import seaborn as sns
 
@@ -37,11 +36,12 @@ print("Dataset loaded successfully")
 print("Dataset shape:", df.shape)
 
 
-# Calculate volatility for the next three months.
+# Calculate volatility over the next three months,
+# starting from the current month.
 return_col = "NIFTY_Return"
 
 df["Future_Volatility"] = (
-    df[return_col].rolling(3).std().shift(-3)
+    df[return_col].rolling(window=3).std().shift(-2)
 )
 
 
@@ -66,7 +66,7 @@ X = df[feature_columns]
 future_volatility = df["Future_Volatility"]
 
 
-# Split the data while maintaining its chronological order.
+# Split the data while maintaining chronological order.
 split = int(len(df) * 0.8)
 
 # Leave three observations between training and testing.
@@ -284,7 +284,7 @@ plt.close()
 
 
 # Save the actual and predicted volatility classes.
-# Date represents the row's forecast-origin month.
+# The date represents the forecast month.
 predictions_df = pd.DataFrame({
     "Date": df["Date"].iloc[split:].values,
     "Actual_Volatility": y_test.values

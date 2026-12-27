@@ -71,7 +71,7 @@ These plots helped in understanding the behaviour of the data before applying ma
 
 The standard deviation of NIFTY 50 returns over the next three months was used to represent future volatility.
 
-The input features were shifted by one month so that previous-month information was used for prediction.
+The input features were shifted by one month. Therefore, a prediction for month \(t\) uses the previous month's information and predicts volatility over months \(t\), \(t+1\), and \(t+2\).
 
 Future volatility was divided into two classes using the median volatility of the training data:
 
@@ -109,25 +109,27 @@ The models were evaluated using:
 
 ## Results
 
-The model comparison produced the following results:
+The corrected forecasting setup produced the following results:
 
 | Model | Accuracy | Balanced Accuracy | Precision | Recall | F1 Score |
 |---|---:|---:|---:|---:|---:|
-| Logistic Regression | 71.43% | 48.39% | 0.00 | 0.00 | 0.00 |
-| Decision Tree | 71.43% | 60.12% | 0.44 | 0.36 | 0.40 |
-| Random Forest | 64.29% | 46.48% | 0.17 | 0.09 | 0.12 |
+| Logistic Regression | 76.19% | 54.55% | 1.00 | 0.09 | 0.17 |
+| Decision Tree | 23.81% | 33.72% | 0.18 | 0.55 | 0.27 |
+| Random Forest | 76.19% | 57.48% | 0.67 | 0.18 | 0.29 |
 
-The Decision Tree performed relatively better than the other models in terms of balanced accuracy and F1 score.
+Random Forest achieved the highest balanced accuracy and F1 score among the three models, although its performance in identifying high-volatility periods was still limited.
 
-Although Logistic Regression achieved 71.43% accuracy, it failed to identify high-volatility observations correctly. This shows why accuracy alone may not be sufficient for evaluating a classification model.
+Logistic Regression achieved 76.19% accuracy, but its recall was only 0.09. This means that it identified very few of the actual high-volatility observations.
 
-The results also indicate that identifying high-volatility periods is challenging with the selected features and available data.
+Decision Tree had a higher recall of 0.55, but its overall accuracy was much lower. It identified more high-volatility observations but also made a large number of incorrect predictions.
+
+These results show that accuracy alone is not enough to compare classification models, especially when identifying high-volatility periods is important.
 
 ## Feature Importance
 
 The Random Forest model was used to examine the relative importance of the input features.
 
-Gold Price had the highest feature importance, followed by India VIX and Oil Price.
+Gold Price had the highest feature importance, followed by India VIX and MCCC Index.
 
 These values show how the Random Forest used the features during prediction. They do not establish a causal relationship with stock market volatility.
 
@@ -181,6 +183,7 @@ The project also gave me practical experience with data visualisation, model eva
 - The models did not identify high-volatility periods consistently.
 - The results depend on the selected indicators and prediction window.
 - The models were evaluated using one chronological train-test split.
+- The test set is relatively small, so the results should be interpreted carefully.
 
 In the future, the analysis could be extended by considering additional features, testing different prediction windows and evaluating the models over multiple time periods.
 
@@ -237,9 +240,9 @@ The generated plots and result files are saved in the results folder.
 
 ## Conclusion
 
-This project explored the use of machine learning for classifying NIFTY 50 market volatility. Among the three models tested, the Decision Tree gave relatively better results based on balanced accuracy and F1 score.
+This project explored the use of machine learning for classifying NIFTY 50 market volatility. Among the three models tested, Random Forest gave relatively better results in terms of balanced accuracy and F1 score.
 
-However, the models still had difficulty identifying high-volatility periods. The project helped demonstrate the importance of proper data preparation, time-based splitting and selecting suitable evaluation metrics when working with financial data.
+However, all three models had difficulty identifying high-volatility periods consistently. The results highlight the challenges involved in predicting market volatility and the importance of proper data preparation and model evaluation.
 
 **Course:** Foundations of Machine Learning (FOML)
 
